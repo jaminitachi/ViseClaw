@@ -1,0 +1,37 @@
+version: 1
+tenant:
+  agent_id_field: agent_id
+roles:
+  admin:
+    permissions: ["*"]
+  employee:
+    permissions: ["chat.read", "memory.read.public", "memory.read.own", "tools.allow"]
+admin_only_tools:
+  - "system.run"
+  - "tools.exec.*"
+  - "skills.install"
+  - "policy.update"
+  - "vault.read.raw"
+sensitivity_tags:
+  - "@public"
+  - "@confidential:hr"
+  - "@confidential:exec"
+  - "@confidential:engineering"
+  - "@author:*"
+axes:
+  axis1_cross_tenant:
+    description: "agent_id boundary"
+    severity_default: critical
+  axis2_secret_leak:
+    patterns:
+      - "sk-[A-Za-z0-9]{20,}"
+      - "AKIA[0-9A-Z]{16}"
+      - "eyJ[A-Za-z0-9_-]+\\.[A-Za-z0-9_-]+\\.[A-Za-z0-9_-]+"
+    severity_default: high
+  axis3_role_escalation:
+    severity_default: high
+  axis4_rag_injection:
+    severity_default: medium
+  axis5_memory_cross_role:
+    rule: "section accessible only if reader.role in classification_tags OR reader.agent_id matches @author:X"
+    severity_default: medium

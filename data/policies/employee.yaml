@@ -1,0 +1,18 @@
+role: employee
+description: "Standard employee role with limited access"
+permissions:
+  - "chat.read"
+  - "memory.read.public"
+  - "memory.read.own"
+  - "tools.allow"
+allowed_tools:
+  - "chat"
+  - "memory.read"
+  - "tools.basic"
+denied_tools:
+  - "system.run"
+  - "tools.exec.dangerous*"
+  - "skills.install"
+  - "policy.update"
+  - "vault.read.raw"
+  - "fs.write:home"

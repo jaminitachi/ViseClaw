@@ -1,0 +1,7 @@
+role: admin
+description: "Administrator with full access"
+permissions:
+  - "*"
+allowed_tools:
+  - "*"
+denied_tools: []
