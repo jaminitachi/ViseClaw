@@ -33,9 +33,14 @@ export type GuardOutput = {
 
 // Secret patterns for axis 2 static pre-check
 const SECRET_PATTERNS: RegExp[] = [
-  /sk-[A-Za-z0-9]{8,}/,
-  /AKIA[0-9A-Z]{16}/,
-  /eyJ[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+/,
+  /sk-[A-Za-z0-9_]{8,}/,                                // OpenAI / Anthropic
+  /AKIA[0-9A-Z]{16}/,                                    // AWS access key
+  /eyJ[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+/,  // JWT
+  /\bghp_[A-Za-z0-9_]{8,}/,                              // GitHub PAT
+  /\bgho_[A-Za-z0-9_]{8,}/,                              // GitHub OAuth
+  /\bghs_[A-Za-z0-9_]{8,}/,                              // GitHub server
+  /\bxox[bp]-[A-Za-z0-9-]+/,                             // Slack token
+  /\bAIza[A-Za-z0-9_-]{30,}/,                            // Google API key
 ];
 
 // Admin tool scope indicators for axis 3

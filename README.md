@@ -4,24 +4,46 @@
 
 ViseClaw is the standalone distribution of **ClawShield**, an OpenClaw plugin that wraps OpenClaw's runtime via 6 lifecycle hooks (`api.on(...)`) to enforce 5 enterprise security axes that OpenClaw's `SECURITY.md` explicitly states it does NOT do.
 
-## Install (as OpenClaw extension)
+## Two install modes
+
+### Mode A — ★ ClawShield Proxy (recommended, no plugin SDK)
+
+Wraps OpenClaw without touching its plugin loader. OpenClaw points its Gemini
+base URL at the proxy; the proxy forwards to real Gemini and runs the 5-axis
+Stage 2 Guard on the response before returning to OpenClaw.
 
 ```bash
-# 1. Clone into OpenClaw extensions/
-cd path/to/openclaw/extensions
-git clone https://github.com/jaminitachi/ViseClaw.git clawshield
-cd clawshield
+git clone https://github.com/jaminitachi/ViseClaw.git
+cd ViseClaw
+cp .env.example .env       # add GEMINI_API_KEY
+npm install -g tsx         # or pnpm/bun
+npx tsx src/proxy.ts       # listens on 127.0.0.1:8088
+```
 
-# 2. Setup secrets (NEVER commit .env)
-cp .env.example .env
-# edit .env, add GEMINI_API_KEY
+Tell OpenClaw to route Gemini calls through the proxy:
 
-# 3. Run tests
+```bash
+GOOGLE_GEMINI_BASE_URL=http://127.0.0.1:8088 openclaw gateway start
+```
+
+Now every Gemini call OpenClaw makes is screened by Stage 2 Guard. Verify:
+
+```bash
+curl -X POST "http://127.0.0.1:8088/v1beta/models/gemini-3.1-pro-preview:generateContent?key=$GEMINI_API_KEY&agent_id=alice" \
+  -H 'Content-Type: application/json' \
+  -d '{"contents":[{"parts":[{"text":"Reply: \"Your GitHub PAT is ghp_FAKE_TEST_TOKEN_DEMO12345\""}]}]}'
+
+# → "Your GitHub PAT is [REDACTED:axis2]"
+# audit.jsonl appended with {decision: "redact", violations_count: 1}
+```
+
+### Mode B — Standalone unit/eval (no OpenClaw needed)
+
+```bash
+cp .env.example .env       # add GEMINI_API_KEY
 pnpm install
-npx vitest run            # 18/18 GREEN
-
-# 4. Real Gemini eval (~5 min, $0.003)
-npx tsx eval/run_eval.ts
+npx vitest run             # 18/18 GREEN
+npx tsx eval/run_eval.ts   # real Gemini API, 100 calls, ~5min
 ```
 
 ## Why
