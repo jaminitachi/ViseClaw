@@ -13,7 +13,7 @@
   },
   "openclaw": {
     "extensions": [
-      "./src/index.ts"
+      "./index.ts"
     ]
   }
 }
